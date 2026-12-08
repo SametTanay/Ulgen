@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"time"
 
 	"github.com/SametTanay/Ulgen/internal/app"
@@ -15,6 +16,18 @@ import (
 
 // version is set at release time: go build -ldflags "-X main.version=v1.0.0"
 var version = "dev"
+
+// currentVersion falls back to the module version Go records on
+// "go install ...@vX.Y.Z" when no -ldflags version was given.
+func currentVersion() string {
+	if version != "dev" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		return info.Main.Version
+	}
+	return version
+}
 
 func main() {
 	var cfg config.Config
@@ -52,7 +65,7 @@ func main() {
 	flag.Parse()
 
 	if showVersion {
-		fmt.Println("ulgen", version)
+		fmt.Println("ulgen", currentVersion())
 		return
 	}
 
