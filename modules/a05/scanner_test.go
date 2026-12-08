@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/SametTanay/Hacktool/internal/engine"
-	"github.com/SametTanay/Hacktool/internal/httpclient"
-	"github.com/SametTanay/Hacktool/internal/modules/common"
+	"github.com/SametTanay/Ulgen/internal/engine"
+	"github.com/SametTanay/Ulgen/internal/httpclient"
+	"github.com/SametTanay/Ulgen/internal/modules/common"
 )
 
 // labServer imitates typical vulnerable handlers and one safe handler.

@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/SametTanay/Hacktool/internal/engine"
-	"github.com/SametTanay/Hacktool/internal/waf"
+	"github.com/SametTanay/Ulgen/internal/engine"
+	"github.com/SametTanay/Ulgen/internal/waf"
 )
 
 type HeuristicAnalyzer struct{}

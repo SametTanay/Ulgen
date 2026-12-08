@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Ulgen/internal/engine"
 )
 
 //go:embed wordlists/dirs.txt

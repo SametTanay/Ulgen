@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Ulgen/internal/engine"
 )
 
 func TestInjectionPoints(t *testing.T) {

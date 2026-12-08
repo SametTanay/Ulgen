@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Ulgen/internal/engine"
 )
 
 func TestBuildSummaryHighestRisk(t *testing.T) {

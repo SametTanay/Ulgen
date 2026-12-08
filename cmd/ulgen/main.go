@@ -8,9 +8,9 @@ import (
 	"os/signal"
 	"time"
 
-	"github.com/SametTanay/Hacktool/internal/app"
-	"github.com/SametTanay/Hacktool/internal/config"
-	"github.com/SametTanay/Hacktool/internal/report"
+	"github.com/SametTanay/Ulgen/internal/app"
+	"github.com/SametTanay/Ulgen/internal/config"
+	"github.com/SametTanay/Ulgen/internal/report"
 )
 
 func main() {

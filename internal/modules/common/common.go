@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Ulgen/internal/engine"
 )
 
 func JoinURL(baseURL, path string) string {

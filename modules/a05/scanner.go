@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/SametTanay/Hacktool/internal/engine"
-	"github.com/SametTanay/Hacktool/internal/modules/common"
-	"github.com/SametTanay/Hacktool/internal/waf"
+	"github.com/SametTanay/Ulgen/internal/engine"
+	"github.com/SametTanay/Ulgen/internal/modules/common"
+	"github.com/SametTanay/Ulgen/internal/waf"
 )
 
 const moduleName = "A05 Injection"

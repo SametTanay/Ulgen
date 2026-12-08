@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/SametTanay/Hacktool/internal/httpclient"
+	"github.com/SametTanay/Ulgen/internal/httpclient"
 )
 
 func TestDirectoriesFindsRealPathsAndSkipsSoft404(t *testing.T) {

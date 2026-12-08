@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Ulgen/internal/engine"
 )
 
 const maxBodyBytes = 512 * 1024

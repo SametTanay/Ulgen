@@ -8,9 +8,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/SametTanay/Hacktool/internal/engine"
-	"github.com/SametTanay/Hacktool/internal/modules/common"
-	"github.com/SametTanay/Hacktool/internal/vulndb"
+	"github.com/SametTanay/Ulgen/internal/engine"
+	"github.com/SametTanay/Ulgen/internal/modules/common"
+	"github.com/SametTanay/Ulgen/internal/vulndb"
 )
 
 const moduleName = "A03 Software Supply Chain Failures"

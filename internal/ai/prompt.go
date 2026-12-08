@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Ulgen/internal/engine"
 )
 
 const systemPrompt = `You are a defensive web security triage assistant. Analyze only the provided authorized scanner sample. Do not provide exploit steps, payloads, bypass instructions, or instructions to attack a system. Classify whether the response is most likely a WAF/blocking page, a potential application/database error, a benign response, or needs manual review. Return only compact JSON with keys score, category, confidence, note, action.`

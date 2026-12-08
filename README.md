@@ -1,8 +1,8 @@
-# Hacktool (ülgen)
+# Ülgen
 
 Go ile yazdığım bir web güvenlik tarayıcısı. Hedefi tarayıp sayfaları, formları ve parametreleri çıkarıyor, sonra OWASP Top 10 2025 başlıklarına göre kontrol ediyor. Bulguları text, JSON, CSV, Markdown ya da HTML rapor olarak veriyor.
 
-Komutun adı Ülgen. Altay-Türk mitolojisinde göğün ve iyiliğin tanrısı, kötülüğün tanrısı Erlik'in karşıtı. Aracı açığı kötü niyetli birinden önce bulmak için yazdım, ad buradan geliyor.
+Adı Ülgen. Altay-Türk mitolojisinde göğün ve iyiliğin tanrısı, kötülüğün tanrısı Erlik'in karşıtı. Aracı açığı kötü niyetli birinden önce bulmak için yazdım, ad buradan geliyor.
 
 Yalnız sahibi olduğum ya da yazılı izin aldığım hedeflerde kullanıyorum. Denemelerimi kendi lab hedefimde ve DVWA'da yaptım.
 
@@ -18,7 +18,7 @@ go test ./...
 Derlemeden kurmak için:
 
 ```
-go install github.com/SametTanay/Hacktool/cmd/ulgen@latest
+go install github.com/SametTanay/Ulgen/cmd/ulgen@latest
 ```
 
 ## Kullanım
@@ -125,7 +125,7 @@ Bu hedefe karşı tarama 10 sayfa, 2 form, 6 endpoint ve 7 yol buldu. Rapor 37 b
 Lab hedefim kendi yazdığım açıkları buluyordu, bu tek başına bir şey kanıtlamıyordu. Aracı gerçek bir zafiyetli uygulamada da denedim: DVWA, Docker'da, yalnız 127.0.0.1'de, güvenlik seviyesi low.
 
 ```
-docker run -d --name hacktool-dvwa -p 127.0.0.1:8081:80 vulnerables/web-dvwa
+docker run -d --name ulgen-dvwa -p 127.0.0.1:8081:80 vulnerables/web-dvwa
 ulgen -target http://127.0.0.1:8081/ -cookie "PHPSESSID=...; security=low" -depth 3 -max-pages 80 -dirs -profile safe-active -delay 100ms -format markdown -out dvwa-rapor.md
 ```
 

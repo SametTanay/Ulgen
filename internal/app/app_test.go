@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/SametTanay/Hacktool/internal/config"
-	"github.com/SametTanay/Hacktool/internal/labtarget"
-	"github.com/SametTanay/Hacktool/internal/vulndb"
+	"github.com/SametTanay/Ulgen/internal/config"
+	"github.com/SametTanay/Ulgen/internal/labtarget"
+	"github.com/SametTanay/Ulgen/internal/vulndb"
 )
 
 type fakeOSV struct{}

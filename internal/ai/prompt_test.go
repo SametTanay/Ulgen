@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Ulgen/internal/engine"
 )
 
 func TestBuildPromptRedactsSensitiveHeadersAndBody(t *testing.T) {

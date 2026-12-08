@@ -1,4 +1,4 @@
-module github.com/SametTanay/Hacktool
+module github.com/SametTanay/Ulgen
 
 go 1.23.0
 

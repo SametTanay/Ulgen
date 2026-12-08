@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/SametTanay/Hacktool/internal/engine"
-	"github.com/SametTanay/Hacktool/internal/modules/common"
+	"github.com/SametTanay/Ulgen/internal/engine"
+	"github.com/SametTanay/Ulgen/internal/modules/common"
 )
 
 const moduleName = "A04 Cryptographic Failures"
