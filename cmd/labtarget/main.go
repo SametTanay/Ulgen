@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"time"
 
-	"antigravity/internal/labtarget"
+	"github.com/SametTanay/Hacktool/internal/labtarget"
 )
 
 func main() {

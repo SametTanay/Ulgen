@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"antigravity/internal/engine"
-	"antigravity/internal/modules/common"
+	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/modules/common"
 )
 
 const moduleName = "A09 Logging and Monitoring Failures"
@@ -24,11 +24,11 @@ func (s *Scanner) Name() string {
 }
 
 func (s *Scanner) Targets(baseURL string) []engine.Request {
-	return []engine.Request{{Method: http.MethodGet, URL: common.JoinURL(baseURL, "/__antigravity_not_found__")}}
+	return []engine.Request{{Method: http.MethodGet, URL: common.JoinURL(baseURL, "/__ulgen_not_found__")}}
 }
 
 func (s *Scanner) Scan(ctx context.Context, baseURL string, requester engine.Requester) ([]engine.Finding, error) {
-	req := engine.Request{Method: http.MethodGet, URL: common.JoinURL(baseURL, "/__antigravity_not_found__")}
+	req := engine.Request{Method: http.MethodGet, URL: common.JoinURL(baseURL, "/__ulgen_not_found__")}
 	resp, err := requester.Do(ctx, req)
 	if err != nil {
 		return nil, err

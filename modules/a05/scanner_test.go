@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"antigravity/internal/engine"
-	"antigravity/internal/httpclient"
-	"antigravity/internal/modules/common"
+	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/httpclient"
+	"github.com/SametTanay/Hacktool/internal/modules/common"
 )
 
 // labServer imitates typical vulnerable handlers and one safe handler.

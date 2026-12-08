@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"antigravity/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/engine"
 )
 
 func suspiciousSample() engine.Sample {

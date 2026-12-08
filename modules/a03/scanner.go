@@ -8,9 +8,9 @@ import (
 	"sort"
 	"strings"
 
-	"antigravity/internal/engine"
-	"antigravity/internal/modules/common"
-	"antigravity/internal/vulndb"
+	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/modules/common"
+	"github.com/SametTanay/Hacktool/internal/vulndb"
 )
 
 const moduleName = "A03 Software Supply Chain Failures"

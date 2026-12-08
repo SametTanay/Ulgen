@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"antigravity/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/engine"
 )
 
 func TestInjectionPoints(t *testing.T) {
@@ -46,7 +46,7 @@ func TestInjectionPoints(t *testing.T) {
 
 	post := points[1].Request("probe")
 	form, _ := url.ParseQuery(string(post.Body))
-	if post.Method != http.MethodPost || form.Get("user") != "probe" || form.Get("csrf_token") != "abc" || form.Get("go") != "Login" || form.Get("pass") != "Antigravity1!" {
+	if post.Method != http.MethodPost || form.Get("user") != "probe" || form.Get("csrf_token") != "abc" || form.Get("go") != "Login" || form.Get("pass") != "Ulgen2026!" {
 		t.Fatalf("POST request wrong: %+v %v", post, form)
 	}
 	if post.Header.Get("Content-Type") != "application/x-www-form-urlencoded" {

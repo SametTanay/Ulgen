@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"strings"
 
-	"antigravity/internal/engine"
-	"antigravity/internal/modules/common"
+	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/modules/common"
 )
 
 const moduleName = "A01 Broken Access Control"

@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"strings"
 
-	"antigravity/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/engine"
 )
 
 func JoinURL(baseURL, path string) string {

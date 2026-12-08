@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"antigravity/internal/engine"
-	"antigravity/internal/waf"
+	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/waf"
 )
 
 type HeuristicAnalyzer struct{}

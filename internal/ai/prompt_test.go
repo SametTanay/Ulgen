@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"antigravity/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/engine"
 )
 
 func TestBuildPromptRedactsSensitiveHeadersAndBody(t *testing.T) {

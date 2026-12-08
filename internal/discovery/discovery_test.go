@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"antigravity/internal/httpclient"
+	"github.com/SametTanay/Hacktool/internal/httpclient"
 )
 
 func TestDirectoriesFindsRealPathsAndSkipsSoft404(t *testing.T) {

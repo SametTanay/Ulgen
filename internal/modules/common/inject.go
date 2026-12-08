@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"antigravity/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/engine"
 )
 
 // InjectionPoint is one parameter of one endpoint or form that a module can
@@ -158,7 +158,7 @@ func defaultValue(input engine.Input) string {
 	case "email":
 		return "scanner@example.com"
 	case "password":
-		return "Antigravity1!"
+		return "Ulgen2026!"
 	case "url":
 		return "https://example.com/"
 	case "tel":

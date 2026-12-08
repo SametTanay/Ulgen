@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"antigravity/internal/engine"
-	"antigravity/internal/modules/common"
-	"antigravity/internal/waf"
+	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/modules/common"
+	"github.com/SametTanay/Hacktool/internal/waf"
 )
 
 const moduleName = "A05 Injection"
@@ -70,7 +70,7 @@ func (s *Scanner) Scan(ctx context.Context, baseURL string, requester engine.Req
 	if err != nil {
 		return findings, err
 	}
-	if strings.Contains(string(probeResp.Body), "antigravity_probe") {
+	if strings.Contains(string(probeResp.Body), "ulgen_probe") {
 		findings = append(findings, common.NewFinding(moduleName, probeResp.URL, "Reflected parameter detected", "Info", "benign marker was reflected in the response; context-aware validation is needed before any injection testing"))
 	}
 
@@ -315,7 +315,7 @@ func reflectedProbeURL(rawURL string) (string, bool) {
 	}
 	query := parsed.Query()
 	for key := range query {
-		query.Set(key, "antigravity_probe")
+		query.Set(key, "ulgen_probe")
 		break
 	}
 	parsed.RawQuery = query.Encode()

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"antigravity/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/engine"
 )
 
 type Report struct {
@@ -99,7 +99,7 @@ func BuildSummary(findings []engine.Finding) Summary {
 
 func renderText(report Report) []byte {
 	var buffer bytes.Buffer
-	fmt.Fprintf(&buffer, "Antigravity Scan Report\n")
+	fmt.Fprintf(&buffer, "Ulgen Scan Report\n")
 	fmt.Fprintf(&buffer, "Target: %s\n", report.Target)
 	fmt.Fprintf(&buffer, "Generated: %s\n", report.Generated.Format(time.RFC3339))
 	fmt.Fprintf(&buffer, "Findings: %d | Highest Risk: %s\n\n", report.Summary.Total, report.Summary.HighestRisk)
@@ -123,7 +123,7 @@ func renderText(report Report) []byte {
 
 func renderMarkdown(report Report) []byte {
 	var buffer bytes.Buffer
-	fmt.Fprintf(&buffer, "# Antigravity Scan Report\n\n")
+	fmt.Fprintf(&buffer, "# Ülgen Scan Report\n\n")
 	fmt.Fprintf(&buffer, "- Target: `%s`\n", escapeBackticks(report.Target))
 	fmt.Fprintf(&buffer, "- Generated: `%s`\n", report.Generated.Format(time.RFC3339))
 	fmt.Fprintf(&buffer, "- Findings: `%d`\n", report.Summary.Total)
@@ -308,7 +308,7 @@ const htmlTemplate = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Antigravity Scan Report</title>
+  <title>Ülgen Scan Report</title>
   <style>
     body { font-family: Arial, sans-serif; margin: 32px; color: #1f2937; line-height: 1.45; }
     header { border-bottom: 2px solid #111827; margin-bottom: 24px; padding-bottom: 16px; }
@@ -323,7 +323,7 @@ const htmlTemplate = `<!doctype html>
 </head>
 <body>
   <header>
-    <h1>Antigravity Scan Report</h1>
+    <h1>Ülgen Scan Report</h1>
     <p class="meta">Target: <code>{{.Target}}</code></p>
     <p class="meta">Generated: <code>{{.Generated.Format "2006-01-02T15:04:05Z07:00"}}</code></p>
     {{if .Profile}}<p class="meta">Profile: <code>{{.Profile}}</code></p>{{end}}

@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"antigravity/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/engine"
 )
 
 //go:embed wordlists/dirs.txt

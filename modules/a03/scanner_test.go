@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"antigravity/internal/engine"
-	"antigravity/internal/vulndb"
+	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/vulndb"
 )
 
 type fakeDB struct {

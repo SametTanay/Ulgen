@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"antigravity/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/engine"
 )
 
 const defaultOpenAIEndpoint = "https://api.openai.com/v1/responses"

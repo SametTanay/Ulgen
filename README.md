@@ -1,6 +1,8 @@
-# Hacktool (antigravity CLI)
+# Hacktool (ülgen)
 
 Go ile yazdığım bir web güvenlik tarayıcısı. Hedefi tarayıp sayfaları, formları ve parametreleri çıkarıyor, sonra OWASP Top 10 2025 başlıklarına göre kontrol ediyor. Bulguları text, JSON, CSV, Markdown ya da HTML rapor olarak veriyor.
+
+Komutun adı Ülgen. Altay-Türk mitolojisinde göğün ve iyiliğin tanrısı, kötülüğün tanrısı Erlik'in karşıtı. Aracı açığı kötü niyetli birinden önce bulmak için yazdım, ad buradan geliyor.
 
 Yalnız sahibi olduğum ya da yazılı izin aldığım hedeflerde kullanıyorum. Denemelerimi kendi lab hedefimde ve DVWA'da yaptım.
 
@@ -9,19 +11,25 @@ Yalnız sahibi olduğum ya da yazılı izin aldığım hedeflerde kullanıyorum.
 Go 1.23 veya üstü gerekiyor. Tek dış bağımlılık `golang.org/x/net/html`.
 
 ```
-go build -o antigravity.exe ./cmd/antigravity
+go build -o ulgen.exe ./cmd/ulgen
 go test ./...
+```
+
+Derlemeden kurmak için:
+
+```
+go install github.com/SametTanay/Hacktool/cmd/ulgen@latest
 ```
 
 ## Kullanım
 
 ```
-antigravity -target https://hedef.example
-antigravity -target https://hedef.example -dirs -subdomains -format html -out rapor.html
-antigravity -target http://127.0.0.1:8081/ -cookie "PHPSESSID=...; security=low" -profile safe-active
+ulgen -target https://hedef.example
+ulgen -target https://hedef.example -dirs -subdomains -format html -out rapor.html
+ulgen -target http://127.0.0.1:8081/ -cookie "PHPSESSID=...; security=low" -profile safe-active
 ```
 
-Tüm parametreler için `antigravity -h`.
+Tüm parametreler için `ulgen -h`.
 
 ## Nasıl çalışıyor
 
@@ -95,8 +103,8 @@ Canlı denemede jQuery 1.12.4 için dört kayıt geldi: CVE-2019-11358, CVE-2020
 Şüpheli yanıtları (403, 429, 5xx, SQL hata mesajları) bir modele yorumlatabiliyorum:
 
 ```
-antigravity -target ... -ai-provider gemini -ai-key AIza...
-antigravity -target ... -ai-provider openai        (anahtar OPENAI_API_KEY'den)
+ulgen -target ... -ai-provider gemini -ai-key AIza...
+ulgen -target ... -ai-provider openai        (anahtar OPENAI_API_KEY'den)
 ```
 
 Model `score`, `category`, `confidence`, `note`, `action` alanlı JSON dönüyor. Cookie, Authorization ve sır benzeri değerler prompt'a girmeden temizleniyor. Anahtar yoksa ya da API hata verirse yerel heuristic analiz devreye giriyor.
@@ -107,7 +115,7 @@ Denemek için kasıtlı zafiyetli küçük bir uygulama yazdım. Açıkların he
 
 ```
 go run ./cmd/labtarget            (http://127.0.0.1:8099/)
-antigravity -target http://127.0.0.1:8099/ -dirs -profile safe-active -oast-domain demo.oast.test -format html -out rapor.html
+ulgen -target http://127.0.0.1:8099/ -dirs -profile safe-active -oast-domain demo.oast.test -format html -out rapor.html
 ```
 
 Bu hedefe karşı tarama 10 sayfa, 2 form, 6 endpoint ve 7 yol buldu. Rapor 37 bulgu verdi, 10'u High. Varsayılan 500 ms gecikmeyle yaklaşık 3 dakika sürüyor. Örnek raporlar `ornek-rapor/` klasöründe. `internal/app/app_test.go` aynı taramayı test olarak çalıştırıyor ve 21 bulgu türünün hepsinin raporda olduğunu kontrol ediyor.
@@ -118,7 +126,7 @@ Lab hedefim kendi yazdığım açıkları buluyordu, bu tek başına bir şey ka
 
 ```
 docker run -d --name hacktool-dvwa -p 127.0.0.1:8081:80 vulnerables/web-dvwa
-antigravity -target http://127.0.0.1:8081/ -cookie "PHPSESSID=...; security=low" -depth 3 -max-pages 80 -dirs -profile safe-active -delay 100ms -format markdown -out dvwa-rapor.md
+ulgen -target http://127.0.0.1:8081/ -cookie "PHPSESSID=...; security=low" -depth 3 -max-pages 80 -dirs -profile safe-active -delay 100ms -format markdown -out dvwa-rapor.md
 ```
 
 Tarama 29 sayfa, 15 form, 10 endpoint ve 9 yol buldu, yaklaşık 1 dakika 40 saniye sürdü. 31 bulgu verdi, 9'u High. Rapor `ornek-rapor/dvwa-rapor.md` ve `.json`.
@@ -154,7 +162,7 @@ Her taramadan sonra kontrol ettim: `admin/password` ile giriş çalışıyor, XS
 ## Proje yapısı
 
 ```
-cmd/antigravity      CLI
+cmd/ulgen            CLI
 cmd/labtarget        zafiyetli lab hedefi
 internal/app         tarama akışı (CLI ve uçtan uca test bunu kullanıyor)
 internal/crawler     crawl, form ve JS endpoint çıkarma

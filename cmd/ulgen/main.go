@@ -8,9 +8,9 @@ import (
 	"os/signal"
 	"time"
 
-	"antigravity/internal/app"
-	"antigravity/internal/config"
-	"antigravity/internal/report"
+	"github.com/SametTanay/Hacktool/internal/app"
+	"github.com/SametTanay/Hacktool/internal/config"
+	"github.com/SametTanay/Hacktool/internal/report"
 )
 
 func main() {

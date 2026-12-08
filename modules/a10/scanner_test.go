@@ -8,9 +8,9 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"antigravity/internal/engine"
-	"antigravity/internal/httpclient"
-	"antigravity/internal/modules/common"
+	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/httpclient"
+	"github.com/SametTanay/Hacktool/internal/modules/common"
 )
 
 func TestMalformedInputCausesServerError(t *testing.T) {

@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/net/html"
 
-	"antigravity/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/engine"
 )
 
 type Config struct {

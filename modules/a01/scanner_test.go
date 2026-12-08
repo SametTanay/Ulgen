@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"antigravity/internal/engine"
-	"antigravity/internal/httpclient"
-	"antigravity/internal/modules/common"
+	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/httpclient"
+	"github.com/SametTanay/Hacktool/internal/modules/common"
 )
 
 func TestOpenRedirectAndOASTProbe(t *testing.T) {

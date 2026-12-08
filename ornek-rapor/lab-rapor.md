@@ -1,4 +1,4 @@
-# Antigravity Scan Report
+# Ülgen Scan Report
 
 - Target: `http://127.0.0.1:8099/`
 - Generated: `2026-12-08T21:10:53+03:00`

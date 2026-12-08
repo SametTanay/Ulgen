@@ -1,4 +1,4 @@
-# Antigravity Vulnerability Scanner - Geliştirme Takip Dosyası
+# Ülgen Zafiyet Tarayıcısı - Geliştirme Takip Dosyası
 
 ## Aşama 1: Temel Motor ve Altyapı (Core Engine)
 - [x] Proje iskeletinin oluşturulması (Go mod init).

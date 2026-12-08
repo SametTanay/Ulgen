@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	"antigravity/internal/engine"
-	"antigravity/internal/httpclient"
+	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/httpclient"
 )
 
 func testSite(t *testing.T) (*httptest.Server, *sync.Map) {

@@ -1,4 +1,4 @@
-module antigravity
+module github.com/SametTanay/Hacktool
 
 go 1.23.0
 

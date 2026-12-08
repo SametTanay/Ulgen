@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"antigravity/internal/engine"
-	"antigravity/internal/httpclient"
+	"github.com/SametTanay/Hacktool/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/httpclient"
 )
 
 func TestScanSiteFindsCORSListingAndSensitiveFiles(t *testing.T) {

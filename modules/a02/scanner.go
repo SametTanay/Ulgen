@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"antigravity/internal/engine"
+	"github.com/SametTanay/Hacktool/internal/engine"
 )
 
 type Scanner struct{}

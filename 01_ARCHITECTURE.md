@@ -1,4 +1,4 @@
-# Antigravity CLI - Mimari Tasarım
+# Ülgen - Mimari Tasarım
 
 ## 1. Giriş Katmanı (CLI)
 - `spf13/cobra` veya `urfave/cli` kullanılarak komut satırı argümanları yönetilir.
