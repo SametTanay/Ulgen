@@ -1,0 +1,370 @@
+{
+  "target": "http://127.0.0.1:8099/",
+  "generated_at": "2026-12-08T21:14:10.6865059+03:00",
+  "profile": "safe-active",
+  "surface": {
+    "pages": 10,
+    "forms": 2,
+    "endpoints": 6,
+    "scripts": 2,
+    "paths": 7,
+    "subdomains": 0
+  },
+  "summary": {
+    "total": 37,
+    "by_severity": {
+      "High": 10,
+      "Info": 14,
+      "Low": 6,
+      "Medium": 7
+    },
+    "by_module": {
+      "A01 Broken Access Control": 2,
+      "A02 Security Misconfiguration": 8,
+      "A03 Software Supply Chain Failures": 1,
+      "A04 Cryptographic Failures": 1,
+      "A05 Injection": 9,
+      "A06 Insecure Design": 1,
+      "A07 Authentication Failures": 6,
+      "A08 Integrity Failures": 1,
+      "A10 Exceptional Conditions": 1,
+      "Recon": 7
+    },
+    "highest_risk": "High"
+  },
+  "findings": [
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "CORS reflects arbitrary origin with credentials",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8099/",
+      "Evidence": "Access-Control-Allow-Origin: https://ag-cors-check.example; Access-Control-Allow-Credentials: true",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "Exposed Git metadata",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8099/.git/HEAD",
+      "Evidence": "public .git/HEAD returned repository metadata",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "OS command injection (time-based)",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8099/ping",
+      "Evidence": "GET /ping [host] payload=\"127.0.0.1;sleep 4\"; response took 4.523s and 4.673s with delay 4s, 518ms with delay 0 (baseline 521ms)",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A07 Authentication Failures",
+      "Title": "Password form served over HTTP",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8099/login",
+      "Evidence": "login-like page contains a password field without HTTPS",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A07 Authentication Failures",
+      "Title": "Password form served over HTTP",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8099/login",
+      "Evidence": "password is sent to http://127.0.0.1:8099/login without TLS",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A04 Cryptographic Failures",
+      "Title": "Plain HTTP target",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8099/",
+      "Evidence": "target URL does not use HTTPS",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "SQL error triggered by quote (error-based SQLi)",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8099/go",
+      "Evidence": "GET /go [next] payload=\"/products?id=2'\"; database error appears only with the quote (after a redirect, at /products)",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "SQL error triggered by quote (error-based SQLi)",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8099/products",
+      "Evidence": "GET /products [id] payload=\"1'\"; database error appears only with the quote",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "Sensitive file exposed",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8099/backup.sql",
+      "Evidence": "HTTP 200, 55 bytes; file name suggests backups, secrets or configuration",
+      "AIScore": 7,
+      "AINote": "database error markers found category=potential_application_error action=manual_review"
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "Server-side template injection",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8099/greet",
+      "Evidence": "GET /greet [name] payload=\"{{1337*1337}}\"; template expression was evaluated to 1787569",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A06 Insecure Design",
+      "Title": "Business value in hidden form field",
+      "Severity": "Medium",
+      "URL": "http://127.0.0.1:8099/checkout",
+      "Evidence": "hidden field price=120 is sent by the client; tamper with it to test server-side enforcement",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "Directory listing enabled",
+      "Severity": "Medium",
+      "URL": "http://127.0.0.1:8099/backup/",
+      "Evidence": "auto-index page exposes the directory contents",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A07 Authentication Failures",
+      "Title": "No brute-force protection observed",
+      "Severity": "Medium",
+      "URL": "http://127.0.0.1:8099/login",
+      "Evidence": "6 failed logins for a non-existent user got statuses 200,200,200,200,200,200 with no throttling, lockout or CAPTCHA",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A01 Broken Access Control",
+      "Title": "Open redirect",
+      "Severity": "Medium",
+      "URL": "http://127.0.0.1:8099/go",
+      "Evidence": "GET /go [next] payload=https://example.org/ag-redirect-fd26b3ff -\u003e Location: https://example.org/ag-redirect-fd26b3ff",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "Reflected XSS (unencoded HTML special characters)",
+      "Severity": "Medium",
+      "URL": "http://127.0.0.1:8099/search",
+      "Evidence": "GET /search [q] payload=\"agx82bfd2ef\\\"'\u003cagx\u003e\"; quote and angle brackets are reflected without encoding",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A10 Exceptional Conditions",
+      "Title": "Unhandled exception on malformed input",
+      "Severity": "Medium",
+      "URL": "http://127.0.0.1:8099/api/items",
+      "Evidence": "GET /api/items [category]: array instead of scalar returned HTTP Internal Server Error with runtime error details",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A03 Software Supply Chain Failures",
+      "Title": "Vulnerable JavaScript library: jquery 1.12.4",
+      "Severity": "Medium",
+      "URL": "http://127.0.0.1:8099/",
+      "Evidence": "jquery 1.12.4 from https://code.jquery.com/jquery-1.12.4.min.js has 4 known advisories (OSV.dev): CVE-2019-11358 (Medium), CVE-2020-11022 (Medium), CVE-2020-11023 (Medium), CVE-2015-9251 (Medium); upgrade to a patched release",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A07 Authentication Failures",
+      "Title": "Cookie missing HttpOnly",
+      "Severity": "Low",
+      "URL": "http://127.0.0.1:8099/",
+      "Evidence": "labsession lacks HttpOnly",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A07 Authentication Failures",
+      "Title": "Cookie missing SameSite",
+      "Severity": "Low",
+      "URL": "http://127.0.0.1:8099/",
+      "Evidence": "labsession lacks SameSite",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A08 Integrity Failures",
+      "Title": "External script without SRI",
+      "Severity": "Low",
+      "URL": "http://127.0.0.1:8099/",
+      "Evidence": "\u003cscript src=\"https://code.jquery.com/jquery-1.12.4.min.js\"\u003e (also on 7 other URL(s))",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A07 Authentication Failures",
+      "Title": "Login form without anti-CSRF token",
+      "Severity": "Low",
+      "URL": "http://127.0.0.1:8099/login",
+      "Evidence": "no csrf/token/nonce field in the password form; check for SameSite cookies or other login CSRF protection",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "Missing X-Content-Type-Options header",
+      "Severity": "Low",
+      "URL": "http://127.0.0.1:8099/",
+      "Evidence": "response does not include X-Content-Type-Options",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "Missing X-Frame-Options header",
+      "Severity": "Low",
+      "URL": "http://127.0.0.1:8099/",
+      "Evidence": "response does not include X-Frame-Options",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "Admin interface reachable",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/admin/",
+      "Evidence": "admin-like path returned HTTP 403",
+      "AIScore": 2,
+      "AINote": "path exists but access is denied category=access_control action=continue"
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/admin",
+      "Evidence": "HTTP 307, 43 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/admin/",
+      "Evidence": "HTTP 403, 10 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/admin/login",
+      "Evidence": "HTTP 403, 10 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/backup",
+      "Evidence": "HTTP 307, 44 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/backup.sql",
+      "Evidence": "HTTP 200, 55 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/backup/",
+      "Evidence": "HTTP 200, 143 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/login",
+      "Evidence": "HTTP 200, 627 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A01 Broken Access Control",
+      "Title": "Out-of-band SSRF probe sent",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/go",
+      "Evidence": "token=a016fd3c336 point=GET /go [next]; check the OAST server for DNS/HTTP interactions",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "Protected path discovered",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/admin/",
+      "Evidence": "HTTP 403: exists but requires authorization; test access control with valid sessions (also on 1 other URL(s))",
+      "AIScore": 2,
+      "AINote": "path exists but access is denied category=access_control action=continue"
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "Reflected parameter detected",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/api/items",
+      "Evidence": "GET /api/items [category] reflects a benign marker; test the output context",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "Reflected parameter detected",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/greet",
+      "Evidence": "GET /greet [name] reflects a benign marker; test the output context",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "Reflected parameter detected",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/ping",
+      "Evidence": "GET /ping [host] reflects a benign marker; test the output context",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "Reflected parameter detected",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8099/search",
+      "Evidence": "GET /search [q] reflects a benign marker; test the output context",
+      "AIScore": 0,
+      "AINote": ""
+    }
+  ]
+}

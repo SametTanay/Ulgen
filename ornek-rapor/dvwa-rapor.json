@@ -1,0 +1,313 @@
+{
+  "target": "http://127.0.0.1:8081/",
+  "generated_at": "2026-12-08T21:02:16.0716967+03:00",
+  "profile": "safe-active",
+  "surface": {
+    "pages": 29,
+    "forms": 15,
+    "endpoints": 10,
+    "scripts": 3,
+    "paths": 9,
+    "subdomains": 0
+  },
+  "summary": {
+    "total": 31,
+    "by_severity": {
+      "High": 9,
+      "Info": 13,
+      "Low": 4,
+      "Medium": 5
+    },
+    "by_module": {
+      "A01 Broken Access Control": 1,
+      "A02 Security Misconfiguration": 6,
+      "A04 Cryptographic Failures": 1,
+      "A05 Injection": 8,
+      "A07 Authentication Failures": 5,
+      "A08 Integrity Failures": 1,
+      "Recon": 9
+    },
+    "highest_risk": "High"
+  },
+  "findings": [
+    {
+      "Module": "A05 Injection",
+      "Title": "Boolean-based SQL injection",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/sqli_blind/",
+      "Evidence": "GET /vulnerabilities/sqli_blind/ [id] payload=\"1' AND '1'='1 / 1' AND '1'='2\"; true condition matches the baseline, false condition differs (confirmed twice)",
+      "AIScore": 7,
+      "AINote": "database error markers found category=potential_application_error action=manual_review"
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "OS command injection (time-based)",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/exec/",
+      "Evidence": "POST /vulnerabilities/exec/ [ip] payload=\"127.0.0.1;sleep 4\"; response took 7.153s and 7.141s with delay 4s, 3.17s with delay 0 (baseline 3.155s)",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A07 Authentication Failures",
+      "Title": "Password form served over HTTP",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/brute/",
+      "Evidence": "password is sent to http://127.0.0.1:8081/vulnerabilities/brute/ without TLS",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A07 Authentication Failures",
+      "Title": "Password form served over HTTP",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/captcha/",
+      "Evidence": "password is sent to http://127.0.0.1:8081/vulnerabilities/captcha/ without TLS",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A07 Authentication Failures",
+      "Title": "Password form served over HTTP",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/csrf/",
+      "Evidence": "password is sent to http://127.0.0.1:8081/vulnerabilities/csrf/ without TLS",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A01 Broken Access Control",
+      "Title": "Path traversal / local file inclusion",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/fi/",
+      "Evidence": "GET /vulnerabilities/fi/ [page] payload=../../../../../../../../etc/passwd returned the contents of a system file",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A04 Cryptographic Failures",
+      "Title": "Plain HTTP target",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8081/",
+      "Evidence": "target URL does not use HTTPS",
+      "AIScore": 7,
+      "AINote": "database error markers found category=potential_application_error action=manual_review"
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "SQL error triggered by quote (error-based SQLi)",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/brute/",
+      "Evidence": "GET /vulnerabilities/brute/ [username] payload=\"test'\"; database error appears only with the quote",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "SQL error triggered by quote (error-based SQLi)",
+      "Severity": "High",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/sqli/",
+      "Evidence": "GET /vulnerabilities/sqli/ [id] payload=\"1'\"; database error appears only with the quote",
+      "AIScore": 7,
+      "AINote": "database error markers found category=potential_application_error action=manual_review"
+    },
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "Directory listing enabled",
+      "Severity": "Medium",
+      "URL": "http://127.0.0.1:8081/config/",
+      "Evidence": "auto-index page exposes the directory contents",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "Exposed phpinfo page",
+      "Severity": "Medium",
+      "URL": "http://127.0.0.1:8081/phpinfo.php",
+      "Evidence": "phpinfo output is publicly reachable",
+      "AIScore": 7,
+      "AINote": "database error markers found category=potential_application_error action=manual_review"
+    },
+    {
+      "Module": "A07 Authentication Failures",
+      "Title": "No brute-force protection observed",
+      "Severity": "Medium",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/brute/",
+      "Evidence": "6 failed logins for a non-existent user got statuses 200,200,200,200,200,200 with no throttling, lockout or CAPTCHA",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "Reflected XSS (unencoded HTML special characters)",
+      "Severity": "Medium",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/csp/",
+      "Evidence": "POST /vulnerabilities/csp/ [include] payload=\"agx53fb6c9d\\\"'\u003cagx\u003e\"; quote and angle brackets are reflected without encoding",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "Reflected XSS (unencoded HTML special characters)",
+      "Severity": "Medium",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/xss_r/",
+      "Evidence": "GET /vulnerabilities/xss_r/ [name] payload=\"agxe01c0227\\\"'\u003cagx\u003e\"; quote and angle brackets are reflected without encoding",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A08 Integrity Failures",
+      "Title": "External script without SRI",
+      "Severity": "Low",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/captcha/",
+      "Evidence": "\u003cscript src='https://www.google.com/recaptcha/api.js'\u003e",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A07 Authentication Failures",
+      "Title": "Login form without anti-CSRF token",
+      "Severity": "Low",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/brute/",
+      "Evidence": "no csrf/token/nonce field in the password form; check for SameSite cookies or other login CSRF protection (also on 2 other URL(s))",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "Missing X-Content-Type-Options header",
+      "Severity": "Low",
+      "URL": "http://127.0.0.1:8081/",
+      "Evidence": "response does not include X-Content-Type-Options",
+      "AIScore": 7,
+      "AINote": "database error markers found category=potential_application_error action=manual_review"
+    },
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "Missing X-Frame-Options header",
+      "Severity": "Low",
+      "URL": "http://127.0.0.1:8081/",
+      "Evidence": "response does not include X-Frame-Options",
+      "AIScore": 7,
+      "AINote": "database error markers found category=potential_application_error action=manual_review"
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8081/.htaccess",
+      "Evidence": "HTTP 403, 295 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8081/.htpasswd",
+      "Evidence": "HTTP 403, 295 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8081/CHANGELOG.md",
+      "Evidence": "HTTP 200, 7296 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8081/README.md",
+      "Evidence": "HTTP 200, 9180 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8081/config",
+      "Evidence": "HTTP 301, 314 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8081/config/",
+      "Evidence": "HTTP 200, 1385 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8081/login.php",
+      "Evidence": "HTTP 200, 1523 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8081/phpinfo.php",
+      "Evidence": "HTTP 200, 90755 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "Recon",
+      "Title": "Discovered path",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8081/setup.php",
+      "Evidence": "HTTP 200, 5439 bytes",
+      "AIScore": 0,
+      "AINote": ""
+    },
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "Protected path discovered",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8081/.htaccess",
+      "Evidence": "HTTP 403: exists but requires authorization; test access control with valid sessions (also on 1 other URL(s))",
+      "AIScore": 2,
+      "AINote": "path exists but access is denied category=access_control action=continue"
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "Reflected parameter detected",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/csp/",
+      "Evidence": "POST /vulnerabilities/csp/ [include] reflects a benign marker; test the output context",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A05 Injection",
+      "Title": "Reflected parameter detected",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8081/vulnerabilities/xss_r/",
+      "Evidence": "GET /vulnerabilities/xss_r/ [name] reflects a benign marker; test the output context",
+      "AIScore": 1,
+      "AINote": "no strong suspicious markers category=benign action=continue"
+    },
+    {
+      "Module": "A02 Security Misconfiguration",
+      "Title": "Server header disclosure",
+      "Severity": "Info",
+      "URL": "http://127.0.0.1:8081/",
+      "Evidence": "Server: Apache/2.4.25 (Debian)",
+      "AIScore": 7,
+      "AINote": "database error markers found category=potential_application_error action=manual_review"
+    }
+  ]
+}
