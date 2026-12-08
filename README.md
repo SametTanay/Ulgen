@@ -6,6 +6,15 @@ Adı Ülgen. Altay-Türk mitolojisinde göğün ve iyiliğin tanrısı, kötül�
 
 Yalnız sahibi olduğum ya da yazılı izin aldığım hedeflerde kullanıyorum. Denemelerimi kendi lab hedefimde ve DVWA'da yaptım.
 
+![Lab hedefine karşı alınan HTML rapor](docs/rapor-ekran.png)
+
+Kısaca:
+
+- DVWA'da (low, oturum açık) 1 dakika 40 saniyede 31 bulgu çıkardı, 9'u High. SQLi, komut enjeksiyonu, LFI, yansıyan XSS ve brute-force korumasının olmadığını buldu.
+- Aktif kontroller veri değiştirmiyor. İlk sürüm DVWA'da admin şifresini değiştirmişti. Ondan sonra yazdığım kurallar aşağıda.
+- Aynı bulguyu tek kayıtta topluyor. Sayfadaki JS kütüphanelerini OSV.dev'den CVE ile eşleştiriyor. Şüpheli yanıtları istersem bir modele de yorumlatabiliyorum.
+- Go ile yazıldı, tek dış bağımlılığı var. Windows, Linux ve macOS için hazır dosyalar [Releases](https://github.com/SametTanay/Ulgen/releases) sayfasında.
+
 ## Derleme
 
 Go 1.23 veya üstü gerekiyor. Tek dış bağımlılık `golang.org/x/net/html`.
@@ -29,7 +38,7 @@ ulgen -target https://hedef.example -dirs -subdomains -format html -out rapor.ht
 ulgen -target http://127.0.0.1:8081/ -cookie "PHPSESSID=...; security=low" -profile safe-active
 ```
 
-Tüm parametreler için `ulgen -h`.
+Tüm parametreler için `ulgen -h`, sürüm için `ulgen -version`.
 
 ## Nasıl çalışıyor
 

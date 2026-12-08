@@ -184,8 +184,10 @@ func renderCSV(report Report) ([]byte, error) {
 func renderHTML(report Report) ([]byte, error) {
 	var buffer bytes.Buffer
 	tmpl, err := template.New("report").Funcs(template.FuncMap{
-		"poc":         pocSteps,
 		"remediation": remediationFor,
+		"lower":       strings.ToLower,
+		"tiles":       severityTiles,
+		"inc":         func(i int) int { return i + 1 },
 	}).Parse(htmlTemplate)
 	if err != nil {
 		return nil, err
@@ -194,6 +196,28 @@ func renderHTML(report Report) ([]byte, error) {
 		return nil, err
 	}
 	return buffer.Bytes(), nil
+}
+
+type severityTile struct {
+	Name  string
+	Count int
+}
+
+// severityTiles lists every severity in a fixed order so the HTML summary
+// always shows the same five boxes, zeros included.
+func severityTiles(summary Summary) []severityTile {
+	names := []string{"Critical", "High", "Medium", "Low", "Info"}
+	tiles := make([]severityTile, 0, len(names))
+	for _, name := range names {
+		count := 0
+		for severity, n := range summary.BySeverity {
+			if strings.EqualFold(severity, name) {
+				count += n
+			}
+		}
+		tiles = append(tiles, severityTile{Name: name, Count: count})
+	}
+	return tiles
 }
 
 func writeMarkdownSummary(buffer *bytes.Buffer, summary Summary) {
@@ -310,46 +334,121 @@ const htmlTemplate = `<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ülgen Scan Report</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 32px; color: #1f2937; line-height: 1.45; }
-    header { border-bottom: 2px solid #111827; margin-bottom: 24px; padding-bottom: 16px; }
-    h1, h2, h3 { color: #111827; }
-    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
-    th, td { border: 1px solid #d1d5db; padding: 8px; text-align: left; vertical-align: top; }
-    th { background: #f3f4f6; }
-    article { border: 1px solid #d1d5db; border-radius: 6px; padding: 16px; margin: 16px 0; }
-    code { background: #f3f4f6; padding: 2px 4px; border-radius: 4px; }
-    .meta { color: #4b5563; }
+    :root {
+      --paper: #fbfaf6; --card: #ffffff; --ink: #1d2733; --muted: #5d6b78; --line: #e4e0d6;
+      --sky: #1f5f8b; --sky-soft: #edf3f8; --gold: #b8862b;
+      --critical: #7d1d1d; --high: #b3261e; --medium: #b86e00; --low: #2f6f9f; --info: #6b7783;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 36px 28px 56px; }
+    .top { display: flex; gap: 18px; align-items: center; }
+    .mark { width: 58px; height: 58px; flex: none; }
+    h1 { margin: 0; font-size: 28px; color: var(--sky); }
+    h1 span { color: var(--ink); font-weight: 400; }
+    .sub { margin: 2px 0 0; color: var(--muted); }
+    .band { height: 9px; margin: 22px 0 24px; opacity: .6;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9'%3E%3Cpath d='M0 9 L9 0 L18 9 Z' fill='%23b8862b'/%3E%3C/svg%3E") repeat-x; }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 28px; margin: 0; }
+    .meta dt { font-size: 13px; color: var(--muted); }
+    .meta dd { margin: 1px 0 0; }
+    code { font-family: "Cascadia Mono", Consolas, "SFMono-Regular", monospace; font-size: 13px; background: var(--sky-soft); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+    h2 { font-size: 19px; color: var(--sky); margin: 34px 0 12px; }
+    .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .tile { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 6px; padding: 10px 14px 12px; }
+    .tile b { display: block; font-size: 30px; line-height: 1.15; color: var(--c); }
+    .tile span { color: var(--muted); font-size: 13px; }
+    .tile.zero { opacity: .45; }
+    .sev-critical { --c: var(--critical); } .sev-high { --c: var(--high); } .sev-medium { --c: var(--medium); }
+    .sev-low { --c: var(--low); } .sev-info { --c: var(--info); }
+    .total { margin: 14px 0 0; color: var(--muted); }
+    .total strong { color: var(--ink); }
+    .modules { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .modules li { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 13px; }
+    .modules li b { color: var(--sky); margin-left: 4px; }
+    .finding { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 6px; padding: 16px 20px; margin: 14px 0; }
+    .fhead { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+    .pill { background: var(--c); color: #fff; border-radius: 4px; padding: 1px 9px; font-weight: 600; }
+    .finding h3 { margin: 6px 0 8px; font-size: 17px; }
+    .finding p { margin: 6px 0; }
+    .label { color: var(--muted); }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+    .cols h4 { margin: 0 0 4px; font-size: 14px; color: var(--sky); }
+    .cols ol { margin: 0; padding-left: 20px; }
+    .cols p { margin: 0; }
+    footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 720px) { .tiles { grid-template-columns: repeat(3, 1fr); } .cols { grid-template-columns: 1fr; } }
+    @media print { body { background: #fff; } .finding { break-inside: avoid; } }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Ülgen Scan Report</h1>
-    <p class="meta">Target: <code>{{.Target}}</code></p>
-    <p class="meta">Generated: <code>{{.Generated.Format "2006-01-02T15:04:05Z07:00"}}</code></p>
-    {{if .Profile}}<p class="meta">Profile: <code>{{.Profile}}</code></p>{{end}}
-    {{if .Surface}}<p class="meta">Surface: {{.Surface.String}}</p>{{end}}
-    <p class="meta">Findings: <strong>{{.Summary.Total}}</strong> | Highest Risk: <strong>{{.Summary.HighestRisk}}</strong></p>
+<div class="wrap">
+  <header class="top">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+      <g stroke="#b8862b" stroke-width="3.2" stroke-linecap="round">
+        <line x1="32" y1="3" x2="32" y2="13"/><line x1="32" y1="51" x2="32" y2="61"/>
+        <line x1="3" y1="32" x2="13" y2="32"/><line x1="51" y1="32" x2="61" y2="32"/>
+        <line x1="49.7" y1="14.3" x2="45.4" y2="18.6"/><line x1="14.3" y1="49.7" x2="18.6" y2="45.4"/>
+        <line x1="14.3" y1="14.3" x2="18.6" y2="18.6"/><line x1="49.7" y1="49.7" x2="45.4" y2="45.4"/>
+      </g>
+      <circle cx="32" cy="32" r="14" fill="#1f5f8b"/>
+      <circle cx="32" cy="32" r="6.5" fill="#fbfaf6"/>
+    </svg>
+    <div>
+      <h1>Ülgen <span>Scan Report</span></h1>
+      <p class="sub">Web security scan against OWASP Top 10 2025</p>
+    </div>
   </header>
-  <section>
-    <h2>Findings</h2>
-    {{if .Findings}}
-      {{range .Findings}}
-      <article>
-        <h3>{{.Title}}</h3>
-        <p><strong>Severity:</strong> {{.Severity}} | <strong>Module:</strong> {{.Module}}</p>
-        <p><strong>URL:</strong> <code>{{.URL}}</code></p>
-        <p><strong>Evidence:</strong> {{.Evidence}}</p>
-        {{if .AIScore}}<p><strong>AI:</strong> {{printf "%.1f" .AIScore}} {{.AINote}}</p>{{end}}
-        <h4>Proof of Concept</h4>
-        <p>{{poc .}}</p>
-        <h4>Recommended Remediation</h4>
-        <p>{{remediation .}}</p>
-      </article>
-      {{end}}
-    {{else}}
-      <p>No findings.</p>
+  <div class="band"></div>
+  <dl class="meta">
+    <div><dt>Target</dt><dd><code>{{.Target}}</code></dd></div>
+    <div><dt>Generated</dt><dd>{{.Generated.Format "2006-01-02 15:04"}}</dd></div>
+    {{if .Profile}}<div><dt>Profile</dt><dd>{{.Profile}}</dd></div>{{end}}
+    {{if .Surface}}<div><dt>Surface</dt><dd>{{.Surface.Pages}} pages, {{.Surface.Forms}} forms, {{.Surface.Endpoints}} endpoints, {{.Surface.Paths}} paths</dd></div>{{end}}
+  </dl>
+
+  <h2>Summary</h2>
+  <div class="tiles">
+    {{range tiles .Summary}}<div class="tile sev-{{lower .Name}}{{if not .Count}} zero{{end}}"><b>{{.Count}}</b><span>{{.Name}}</span></div>
     {{end}}
-  </section>
+  </div>
+  <p class="total"><strong>{{.Summary.Total}}</strong> findings, highest risk <strong>{{.Summary.HighestRisk}}</strong></p>
+  {{if .Summary.ByModule}}<ul class="modules">
+    {{range $module, $count := .Summary.ByModule}}<li>{{$module}}<b>{{$count}}</b></li>
+    {{end}}
+  </ul>{{end}}
+
+  <h2>Findings</h2>
+  {{if .Findings}}
+    {{range $i, $f := .Findings}}
+    <article class="finding sev-{{lower $f.Severity}}">
+      <div class="fhead"><span class="pill">{{$f.Severity}}</span><span>#{{inc $i}}</span><span>{{$f.Module}}</span></div>
+      <h3>{{$f.Title}}</h3>
+      <p><span class="label">URL</span> <code>{{$f.URL}}</code></p>
+      <p><span class="label">Evidence</span> {{$f.Evidence}}</p>
+      {{if $f.AIScore}}<p><span class="label">AI</span> {{printf "%.1f" $f.AIScore}} {{$f.AINote}}</p>{{end}}
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>{{$f.URL}}</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>{{remediation $f}}</p>
+        </div>
+      </div>
+    </article>
+    {{end}}
+  {{else}}
+    <p>No findings.</p>
+  {{end}}
+  <footer>Generated by Ülgen. Use only on targets you own or have written permission to test.</footer>
+</div>
 </body>
 </html>
 `

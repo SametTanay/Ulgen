@@ -80,3 +80,34 @@ func sampleReport() Report {
 		},
 	}
 }
+
+func TestRenderHTMLSummaryAndEscaping(t *testing.T) {
+	report := Report{
+		Target:    "http://127.0.0.1:8099/",
+		Generated: time.Date(2026, 12, 8, 21, 0, 0, 0, time.UTC),
+		Findings: []engine.Finding{
+			{Severity: "High", Module: "A05 Injection", Title: "Reflected XSS", URL: "http://127.0.0.1:8099/search?q=1", Evidence: `payload="<script>alert(1)</script>"`},
+			{Severity: "High", Module: "A05 Injection", Title: "Error-based SQL injection", URL: "http://127.0.0.1:8099/item?id=1", Evidence: "mysql error"},
+			{Severity: "Low", Module: "A02 Security Misconfiguration", Title: "Missing header", URL: "http://127.0.0.1:8099/", Evidence: "no CSP"},
+		},
+	}
+	output, err := Render(report, "html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(output)
+	for _, want := range []string{
+		`<div class="tile sev-high"><b>2</b><span>High</span></div>`,
+		`<div class="tile sev-low"><b>1</b><span>Low</span></div>`,
+		`<div class="tile sev-critical zero"><b>0</b><span>Critical</span></div>`,
+		`<article class="finding sev-high">`,
+		"A05 Injection<b>2</b>",
+	} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("html missing %q", want)
+		}
+	}
+	if strings.Contains(text, "<script>alert(1)</script>") {
+		t.Fatal("evidence was not escaped")
+	}
+}

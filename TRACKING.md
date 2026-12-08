@@ -77,3 +77,9 @@
 - [x] Brute-force kontrolü sayfada zaten yazan kelimeleri (menüdeki "CAPTCHA") koruma saymıyor; yalnız tek parolalı login formları.
 - [x] Alan adına göre varsayılan değer (`ip`/`host` → 127.0.0.1, `email`, `url`, `id`), zaman aşımında yeniden deneme yok.
 - [x] safe-active ve oturumlu taramada modüller sırayla çalışıyor: PHP oturum kilidi aynı oturumdaki istekleri sıraya sokuyor, paralel modüller zaman tabanlı ölçümü bozuyordu.
+
+## Aşama 8: Portföy ve v1.0.0 (2026-12-08)
+- [x] HTML rapor yeniden tasarlandı: açık zemin, önem derecesine göre özet kutuları, modül dağılımı, renkli bulgu kartları. `TestRenderHTMLSummaryAndEscaping` özet sayılarını ve kaçışlamayı kontrol ediyor.
+- [x] `-version` bayrağı; sürüm derleme anında `-ldflags "-X main.version=..."` ile yazılıyor.
+- [x] README başına ekran görüntüsü (`docs/rapor-ekran.png`) ve kısa özet.
+- [x] GitHub konu etiketleri ve Windows/Linux/macOS için hazır dosyalarla v1.0.0 sürümü.

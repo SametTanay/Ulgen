@@ -5,475 +5,959 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ülgen Scan Report</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 32px; color: #1f2937; line-height: 1.45; }
-    header { border-bottom: 2px solid #111827; margin-bottom: 24px; padding-bottom: 16px; }
-    h1, h2, h3 { color: #111827; }
-    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
-    th, td { border: 1px solid #d1d5db; padding: 8px; text-align: left; vertical-align: top; }
-    th { background: #f3f4f6; }
-    article { border: 1px solid #d1d5db; border-radius: 6px; padding: 16px; margin: 16px 0; }
-    code { background: #f3f4f6; padding: 2px 4px; border-radius: 4px; }
-    .meta { color: #4b5563; }
+    :root {
+      --paper: #fbfaf6; --card: #ffffff; --ink: #1d2733; --muted: #5d6b78; --line: #e4e0d6;
+      --sky: #1f5f8b; --sky-soft: #edf3f8; --gold: #b8862b;
+      --critical: #7d1d1d; --high: #b3261e; --medium: #b86e00; --low: #2f6f9f; --info: #6b7783;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 36px 28px 56px; }
+    .top { display: flex; gap: 18px; align-items: center; }
+    .mark { width: 58px; height: 58px; flex: none; }
+    h1 { margin: 0; font-size: 28px; color: var(--sky); }
+    h1 span { color: var(--ink); font-weight: 400; }
+    .sub { margin: 2px 0 0; color: var(--muted); }
+    .band { height: 9px; margin: 22px 0 24px; opacity: .6;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9'%3E%3Cpath d='M0 9 L9 0 L18 9 Z' fill='%23b8862b'/%3E%3C/svg%3E") repeat-x; }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 28px; margin: 0; }
+    .meta dt { font-size: 13px; color: var(--muted); }
+    .meta dd { margin: 1px 0 0; }
+    code { font-family: "Cascadia Mono", Consolas, "SFMono-Regular", monospace; font-size: 13px; background: var(--sky-soft); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+    h2 { font-size: 19px; color: var(--sky); margin: 34px 0 12px; }
+    .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .tile { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 6px; padding: 10px 14px 12px; }
+    .tile b { display: block; font-size: 30px; line-height: 1.15; color: var(--c); }
+    .tile span { color: var(--muted); font-size: 13px; }
+    .tile.zero { opacity: .45; }
+    .sev-critical { --c: var(--critical); } .sev-high { --c: var(--high); } .sev-medium { --c: var(--medium); }
+    .sev-low { --c: var(--low); } .sev-info { --c: var(--info); }
+    .total { margin: 14px 0 0; color: var(--muted); }
+    .total strong { color: var(--ink); }
+    .modules { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .modules li { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 13px; }
+    .modules li b { color: var(--sky); margin-left: 4px; }
+    .finding { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 6px; padding: 16px 20px; margin: 14px 0; }
+    .fhead { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+    .pill { background: var(--c); color: #fff; border-radius: 4px; padding: 1px 9px; font-weight: 600; }
+    .finding h3 { margin: 6px 0 8px; font-size: 17px; }
+    .finding p { margin: 6px 0; }
+    .label { color: var(--muted); }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+    .cols h4 { margin: 0 0 4px; font-size: 14px; color: var(--sky); }
+    .cols ol { margin: 0; padding-left: 20px; }
+    .cols p { margin: 0; }
+    footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 720px) { .tiles { grid-template-columns: repeat(3, 1fr); } .cols { grid-template-columns: 1fr; } }
+    @media print { body { background: #fff; } .finding { break-inside: avoid; } }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Ülgen Scan Report</h1>
-    <p class="meta">Target: <code>http://127.0.0.1:8099/</code></p>
-    <p class="meta">Generated: <code>2026-12-08T21:07:37&#43;03:00</code></p>
-    <p class="meta">Profile: <code>safe-active</code></p>
-    <p class="meta">Surface: 10 pages, 2 forms, 6 endpoints, 2 scripts, 7 discovered paths, 0 subdomains</p>
-    <p class="meta">Findings: <strong>37</strong> | Highest Risk: <strong>High</strong></p>
+<div class="wrap">
+  <header class="top">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+      <g stroke="#b8862b" stroke-width="3.2" stroke-linecap="round">
+        <line x1="32" y1="3" x2="32" y2="13"/><line x1="32" y1="51" x2="32" y2="61"/>
+        <line x1="3" y1="32" x2="13" y2="32"/><line x1="51" y1="32" x2="61" y2="32"/>
+        <line x1="49.7" y1="14.3" x2="45.4" y2="18.6"/><line x1="14.3" y1="49.7" x2="18.6" y2="45.4"/>
+        <line x1="14.3" y1="14.3" x2="18.6" y2="18.6"/><line x1="49.7" y1="49.7" x2="45.4" y2="45.4"/>
+      </g>
+      <circle cx="32" cy="32" r="14" fill="#1f5f8b"/>
+      <circle cx="32" cy="32" r="6.5" fill="#fbfaf6"/>
+    </svg>
+    <div>
+      <h1>Ülgen <span>Scan Report</span></h1>
+      <p class="sub">Web security scan against OWASP Top 10 2025</p>
+    </div>
   </header>
-  <section>
-    <h2>Findings</h2>
+  <div class="band"></div>
+  <dl class="meta">
+    <div><dt>Target</dt><dd><code>http://127.0.0.1:8099/</code></dd></div>
+    <div><dt>Generated</dt><dd>2026-12-08 23:21</dd></div>
+    <div><dt>Profile</dt><dd>safe-active</dd></div>
+    <div><dt>Surface</dt><dd>10 pages, 2 forms, 6 endpoints, 7 paths</dd></div>
+  </dl>
+
+  <h2>Summary</h2>
+  <div class="tiles">
+    <div class="tile sev-critical zero"><b>0</b><span>Critical</span></div>
+    <div class="tile sev-high"><b>10</b><span>High</span></div>
+    <div class="tile sev-medium"><b>7</b><span>Medium</span></div>
+    <div class="tile sev-low"><b>6</b><span>Low</span></div>
+    <div class="tile sev-info"><b>14</b><span>Info</span></div>
     
-      
-      <article>
-        <h3>CORS reflects arbitrary origin with credentials</h3>
-        <p><strong>Severity:</strong> High | <strong>Module:</strong> A02 Security Misconfiguration</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/</code></p>
-        <p><strong>Evidence:</strong> Access-Control-Allow-Origin: https://ag-cors-check.example; Access-Control-Allow-Credentials: true</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/. 3. Verify evidence: Access-Control-Allow-Origin: https://ag-cors-check.example; Access-Control-Allow-Credentials: true. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Return Access-Control-Allow-Origin only for an explicit allow-list of origins and never with credentials for reflected or null origins.</p>
-      </article>
-      
-      <article>
-        <h3>Exposed Git metadata</h3>
-        <p><strong>Severity:</strong> High | <strong>Module:</strong> A02 Security Misconfiguration</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/.git/HEAD</code></p>
-        <p><strong>Evidence:</strong> public .git/HEAD returned repository metadata</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/.git/HEAD. 3. Verify evidence: public .git/HEAD returned repository metadata. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Review the affected endpoint, confirm expected behavior, and apply least-privilege and secure-by-default configuration.</p>
-      </article>
-      
-      <article>
-        <h3>OS command injection (time-based)</h3>
-        <p><strong>Severity:</strong> High | <strong>Module:</strong> A05 Injection</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/ping</code></p>
-        <p><strong>Evidence:</strong> GET /ping [host] payload=&#34;127.0.0.1;sleep 4&#34;; response took 4.573s and 4.711s with delay 4s, 503ms with delay 0 (baseline 693ms)</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/ping. 3. Verify evidence: GET /ping [host] payload=&#34;127.0.0.1;sleep 4&#34;; response took 4.573s and 4.711s with delay 4s, 503ms with delay 0 (baseline 693ms). 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Avoid shell calls with user input; use library APIs or exec with an argument list and a strict allow-list.</p>
-      </article>
-      
-      <article>
-        <h3>Password form served over HTTP</h3>
-        <p><strong>Severity:</strong> High | <strong>Module:</strong> A07 Authentication Failures</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/login</code></p>
-        <p><strong>Evidence:</strong> login-like page contains a password field without HTTPS</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/login. 3. Verify evidence: login-like page contains a password field without HTTPS. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Enforce HTTPS, keep certificates valid, disable weak protocols, and enable HSTS where appropriate.</p>
-      </article>
-      
-      <article>
-        <h3>Password form served over HTTP</h3>
-        <p><strong>Severity:</strong> High | <strong>Module:</strong> A07 Authentication Failures</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/login</code></p>
-        <p><strong>Evidence:</strong> password is sent to http://127.0.0.1:8099/login without TLS</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/login. 3. Verify evidence: password is sent to http://127.0.0.1:8099/login without TLS. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Enforce HTTPS, keep certificates valid, disable weak protocols, and enable HSTS where appropriate.</p>
-      </article>
-      
-      <article>
-        <h3>Plain HTTP target</h3>
-        <p><strong>Severity:</strong> High | <strong>Module:</strong> A04 Cryptographic Failures</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/</code></p>
-        <p><strong>Evidence:</strong> target URL does not use HTTPS</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/. 3. Verify evidence: target URL does not use HTTPS. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Enforce HTTPS, keep certificates valid, disable weak protocols, and enable HSTS where appropriate.</p>
-      </article>
-      
-      <article>
-        <h3>SQL error triggered by quote (error-based SQLi)</h3>
-        <p><strong>Severity:</strong> High | <strong>Module:</strong> A05 Injection</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/go</code></p>
-        <p><strong>Evidence:</strong> GET /go [next] payload=&#34;/products?id=2&#39;&#34;; database error appears only with the quote (after a redirect, at /products)</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/go. 3. Verify evidence: GET /go [next] payload=&#34;/products?id=2&#39;&#34;; database error appears only with the quote (after a redirect, at /products). 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Use parameterized queries or prepared statements everywhere, never build SQL from strings, and return generic error pages.</p>
-      </article>
-      
-      <article>
-        <h3>SQL error triggered by quote (error-based SQLi)</h3>
-        <p><strong>Severity:</strong> High | <strong>Module:</strong> A05 Injection</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/products</code></p>
-        <p><strong>Evidence:</strong> GET /products [id] payload=&#34;1&#39;&#34;; database error appears only with the quote</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/products. 3. Verify evidence: GET /products [id] payload=&#34;1&#39;&#34;; database error appears only with the quote. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Use parameterized queries or prepared statements everywhere, never build SQL from strings, and return generic error pages.</p>
-      </article>
-      
-      <article>
-        <h3>Sensitive file exposed</h3>
-        <p><strong>Severity:</strong> High | <strong>Module:</strong> A02 Security Misconfiguration</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/backup.sql</code></p>
-        <p><strong>Evidence:</strong> HTTP 200, 55 bytes; file name suggests backups, secrets or configuration</p>
-        <p><strong>AI:</strong> 7.0 database error markers found category=potential_application_error action=manual_review</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/backup.sql. 3. Verify evidence: HTTP 200, 55 bytes; file name suggests backups, secrets or configuration. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Remove backups, dumps and configuration files from the web root and rotate any secret they contained.</p>
-      </article>
-      
-      <article>
-        <h3>Server-side template injection</h3>
-        <p><strong>Severity:</strong> High | <strong>Module:</strong> A05 Injection</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/greet</code></p>
-        <p><strong>Evidence:</strong> GET /greet [name] payload=&#34;{{1337*1337}}&#34;; template expression was evaluated to 1787569</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/greet. 3. Verify evidence: GET /greet [name] payload=&#34;{{1337*1337}}&#34;; template expression was evaluated to 1787569. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Never render user input as a template; pass it as data to a fixed template and use a sandboxed engine.</p>
-      </article>
-      
-      <article>
-        <h3>Business value in hidden form field</h3>
-        <p><strong>Severity:</strong> Medium | <strong>Module:</strong> A06 Insecure Design</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/checkout</code></p>
-        <p><strong>Evidence:</strong> hidden field price=120 is sent by the client; tamper with it to test server-side enforcement</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/checkout. 3. Verify evidence: hidden field price=120 is sent by the client; tamper with it to test server-side enforcement. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Compute prices, roles and other business values on the server; treat any client-sent value as untrusted.</p>
-      </article>
-      
-      <article>
-        <h3>Directory listing enabled</h3>
-        <p><strong>Severity:</strong> Medium | <strong>Module:</strong> A02 Security Misconfiguration</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/backup/</code></p>
-        <p><strong>Evidence:</strong> auto-index page exposes the directory contents</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/backup/. 3. Verify evidence: auto-index page exposes the directory contents. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Disable automatic directory indexes (Options -Indexes, autoindex off) and remove files that should not be public.</p>
-      </article>
-      
-      <article>
-        <h3>No brute-force protection observed</h3>
-        <p><strong>Severity:</strong> Medium | <strong>Module:</strong> A07 Authentication Failures</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/login</code></p>
-        <p><strong>Evidence:</strong> 6 failed logins for a non-existent user got statuses 200,200,200,200,200,200 with no throttling, lockout or CAPTCHA</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/login. 3. Verify evidence: 6 failed logins for a non-existent user got statuses 200,200,200,200,200,200 with no throttling, lockout or CAPTCHA. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Throttle failed logins per account and per IP, add progressive delays or CAPTCHA, and alert on bursts.</p>
-      </article>
-      
-      <article>
-        <h3>Open redirect</h3>
-        <p><strong>Severity:</strong> Medium | <strong>Module:</strong> A01 Broken Access Control</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/go</code></p>
-        <p><strong>Evidence:</strong> GET /go [next] payload=https://example.org/ag-redirect-42b2b936 -&gt; Location: https://example.org/ag-redirect-42b2b936</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/go. 3. Verify evidence: GET /go [next] payload=https://example.org/ag-redirect-42b2b936 -&gt; Location: https://example.org/ag-redirect-42b2b936. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Redirect only to relative paths or an allow-list of hosts; reject absolute and protocol-relative URLs from parameters.</p>
-      </article>
-      
-      <article>
-        <h3>Reflected XSS (unencoded HTML special characters)</h3>
-        <p><strong>Severity:</strong> Medium | <strong>Module:</strong> A05 Injection</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/search</code></p>
-        <p><strong>Evidence:</strong> GET /search [q] payload=&#34;agxefe1b0b4\&#34;&#39;&lt;agx&gt;&#34;; quote and angle brackets are reflected without encoding</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/search. 3. Verify evidence: GET /search [q] payload=&#34;agxefe1b0b4\&#34;&#39;&lt;agx&gt;&#34;; quote and angle brackets are reflected without encoding. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Encode output for its HTML, attribute or JavaScript context, validate input, and add a strict Content-Security-Policy.</p>
-      </article>
-      
-      <article>
-        <h3>Unhandled exception on malformed input</h3>
-        <p><strong>Severity:</strong> Medium | <strong>Module:</strong> A10 Exceptional Conditions</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/api/items</code></p>
-        <p><strong>Evidence:</strong> GET /api/items [category]: array instead of scalar returned HTTP Internal Server Error with runtime error details</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/api/items. 3. Verify evidence: GET /api/items [category]: array instead of scalar returned HTTP Internal Server Error with runtime error details. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Validate input types and lengths, catch parsing errors, return 4xx for bad input and log details server-side only.</p>
-      </article>
-      
-      <article>
-        <h3>Vulnerable JavaScript library: jquery 1.12.4</h3>
-        <p><strong>Severity:</strong> Medium | <strong>Module:</strong> A03 Software Supply Chain Failures</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/</code></p>
-        <p><strong>Evidence:</strong> jquery 1.12.4 from https://code.jquery.com/jquery-1.12.4.min.js has 4 known advisories (OSV.dev): CVE-2019-11358 (Medium), CVE-2020-11022 (Medium), CVE-2020-11023 (Medium), CVE-2015-9251 (Medium); upgrade to a patched release</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/. 3. Verify evidence: jquery 1.12.4 from https://code.jquery.com/jquery-1.12.4.min.js has 4 known advisories (OSV.dev): CVE-2019-11358 (Medium), CVE-2020-11022 (Medium), CVE-2020-11023 (Medium), CVE-2015-9251 (Medium); upgrade to a patched release. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Pin trusted dependencies, update outdated libraries, and use Subresource Integrity for third-party scripts.</p>
-      </article>
-      
-      <article>
-        <h3>Cookie missing HttpOnly</h3>
-        <p><strong>Severity:</strong> Low | <strong>Module:</strong> A07 Authentication Failures</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/</code></p>
-        <p><strong>Evidence:</strong> labsession lacks HttpOnly</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/. 3. Verify evidence: labsession lacks HttpOnly. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Set Secure, HttpOnly, and SameSite attributes according to the session sensitivity and deployment scheme.</p>
-      </article>
-      
-      <article>
-        <h3>Cookie missing SameSite</h3>
-        <p><strong>Severity:</strong> Low | <strong>Module:</strong> A07 Authentication Failures</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/</code></p>
-        <p><strong>Evidence:</strong> labsession lacks SameSite</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/. 3. Verify evidence: labsession lacks SameSite. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Set Secure, HttpOnly, and SameSite attributes according to the session sensitivity and deployment scheme.</p>
-      </article>
-      
-      <article>
-        <h3>External script without SRI</h3>
-        <p><strong>Severity:</strong> Low | <strong>Module:</strong> A08 Integrity Failures</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/</code></p>
-        <p><strong>Evidence:</strong> &lt;script src=&#34;https://code.jquery.com/jquery-1.12.4.min.js&#34;&gt; (also on 7 other URL(s))</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/. 3. Verify evidence: &lt;script src=&#34;https://code.jquery.com/jquery-1.12.4.min.js&#34;&gt; (also on 7 other URL(s)). 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Pin trusted dependencies, update outdated libraries, and use Subresource Integrity for third-party scripts.</p>
-      </article>
-      
-      <article>
-        <h3>Login form without anti-CSRF token</h3>
-        <p><strong>Severity:</strong> Low | <strong>Module:</strong> A07 Authentication Failures</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/login</code></p>
-        <p><strong>Evidence:</strong> no csrf/token/nonce field in the password form; check for SameSite cookies or other login CSRF protection</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/login. 3. Verify evidence: no csrf/token/nonce field in the password form; check for SameSite cookies or other login CSRF protection. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Add a per-session anti-CSRF token to state-changing forms and set SameSite on session cookies.</p>
-      </article>
-      
-      <article>
-        <h3>Missing X-Content-Type-Options header</h3>
-        <p><strong>Severity:</strong> Low | <strong>Module:</strong> A02 Security Misconfiguration</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/</code></p>
-        <p><strong>Evidence:</strong> response does not include X-Content-Type-Options</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/. 3. Verify evidence: response does not include X-Content-Type-Options. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Add the missing security header with an application-wide policy and verify it on all relevant responses.</p>
-      </article>
-      
-      <article>
-        <h3>Missing X-Frame-Options header</h3>
-        <p><strong>Severity:</strong> Low | <strong>Module:</strong> A02 Security Misconfiguration</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/</code></p>
-        <p><strong>Evidence:</strong> response does not include X-Frame-Options</p>
-        <p><strong>AI:</strong> 1.0 no strong suspicious markers category=benign action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/. 3. Verify evidence: response does not include X-Frame-Options. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Add the missing security header with an application-wide policy and verify it on all relevant responses.</p>
-      </article>
-      
-      <article>
-        <h3>Admin interface reachable</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> A02 Security Misconfiguration</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/admin/</code></p>
-        <p><strong>Evidence:</strong> admin-like path returned HTTP 403</p>
-        <p><strong>AI:</strong> 2.0 path exists but access is denied category=access_control action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/admin/. 3. Verify evidence: admin-like path returned HTTP 403. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Review the affected endpoint, confirm expected behavior, and apply least-privilege and secure-by-default configuration.</p>
-      </article>
-      
-      <article>
-        <h3>Discovered path</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> Recon</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/admin</code></p>
-        <p><strong>Evidence:</strong> HTTP 307, 43 bytes</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/admin. 3. Verify evidence: HTTP 307, 43 bytes. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
-      </article>
-      
-      <article>
-        <h3>Discovered path</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> Recon</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/admin/</code></p>
-        <p><strong>Evidence:</strong> HTTP 403, 10 bytes</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/admin/. 3. Verify evidence: HTTP 403, 10 bytes. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
-      </article>
-      
-      <article>
-        <h3>Discovered path</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> Recon</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/admin/login</code></p>
-        <p><strong>Evidence:</strong> HTTP 403, 10 bytes</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/admin/login. 3. Verify evidence: HTTP 403, 10 bytes. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
-      </article>
-      
-      <article>
-        <h3>Discovered path</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> Recon</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/backup</code></p>
-        <p><strong>Evidence:</strong> HTTP 307, 44 bytes</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/backup. 3. Verify evidence: HTTP 307, 44 bytes. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
-      </article>
-      
-      <article>
-        <h3>Discovered path</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> Recon</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/backup.sql</code></p>
-        <p><strong>Evidence:</strong> HTTP 200, 55 bytes</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/backup.sql. 3. Verify evidence: HTTP 200, 55 bytes. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
-      </article>
-      
-      <article>
-        <h3>Discovered path</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> Recon</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/backup/</code></p>
-        <p><strong>Evidence:</strong> HTTP 200, 143 bytes</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/backup/. 3. Verify evidence: HTTP 200, 143 bytes. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
-      </article>
-      
-      <article>
-        <h3>Discovered path</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> Recon</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/login</code></p>
-        <p><strong>Evidence:</strong> HTTP 200, 627 bytes</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/login. 3. Verify evidence: HTTP 200, 627 bytes. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
-      </article>
-      
-      <article>
-        <h3>Out-of-band SSRF probe sent</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> A01 Broken Access Control</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/go</code></p>
-        <p><strong>Evidence:</strong> token=a01767599d5 point=GET /go [next]; check the OAST server for DNS/HTTP interactions</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/go. 3. Verify evidence: token=a01767599d5 point=GET /go [next]; check the OAST server for DNS/HTTP interactions. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Check the OAST server for interactions; if confirmed, fetch only allow-listed hosts and block internal address ranges.</p>
-      </article>
-      
-      <article>
-        <h3>Protected path discovered</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> A02 Security Misconfiguration</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/admin/</code></p>
-        <p><strong>Evidence:</strong> HTTP 403: exists but requires authorization; test access control with valid sessions (also on 1 other URL(s))</p>
-        <p><strong>AI:</strong> 2.0 path exists but access is denied category=access_control action=continue</p>
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/admin/. 3. Verify evidence: HTTP 403: exists but requires authorization; test access control with valid sessions (also on 1 other URL(s)). 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
-      </article>
-      
-      <article>
-        <h3>Reflected parameter detected</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> A05 Injection</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/api/items</code></p>
-        <p><strong>Evidence:</strong> GET /api/items [category] reflects a benign marker; test the output context</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/api/items. 3. Verify evidence: GET /api/items [category] reflects a benign marker; test the output context. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Review the affected endpoint, confirm expected behavior, and apply least-privilege and secure-by-default configuration.</p>
-      </article>
-      
-      <article>
-        <h3>Reflected parameter detected</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> A05 Injection</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/greet</code></p>
-        <p><strong>Evidence:</strong> GET /greet [name] reflects a benign marker; test the output context</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/greet. 3. Verify evidence: GET /greet [name] reflects a benign marker; test the output context. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Review the affected endpoint, confirm expected behavior, and apply least-privilege and secure-by-default configuration.</p>
-      </article>
-      
-      <article>
-        <h3>Reflected parameter detected</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> A05 Injection</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/ping</code></p>
-        <p><strong>Evidence:</strong> GET /ping [host] reflects a benign marker; test the output context</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/ping. 3. Verify evidence: GET /ping [host] reflects a benign marker; test the output context. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Review the affected endpoint, confirm expected behavior, and apply least-privilege and secure-by-default configuration.</p>
-      </article>
-      
-      <article>
-        <h3>Reflected parameter detected</h3>
-        <p><strong>Severity:</strong> Info | <strong>Module:</strong> A05 Injection</p>
-        <p><strong>URL:</strong> <code>http://127.0.0.1:8099/search</code></p>
-        <p><strong>Evidence:</strong> GET /search [q] reflects a benign marker; test the output context</p>
-        
-        <h4>Proof of Concept</h4>
-        <p>1. Confirm authorized scope. 2. Open http://127.0.0.1:8099/search. 3. Verify evidence: GET /search [q] reflects a benign marker; test the output context. 4. Document impact without destructive actions.</p>
-        <h4>Recommended Remediation</h4>
-        <p>Review the affected endpoint, confirm expected behavior, and apply least-privilege and secure-by-default configuration.</p>
-      </article>
-      
+  </div>
+  <p class="total"><strong>37</strong> findings, highest risk <strong>High</strong></p>
+  <ul class="modules">
+    <li>A01 Broken Access Control<b>2</b></li>
+    <li>A02 Security Misconfiguration<b>8</b></li>
+    <li>A03 Software Supply Chain Failures<b>1</b></li>
+    <li>A04 Cryptographic Failures<b>1</b></li>
+    <li>A05 Injection<b>9</b></li>
+    <li>A06 Insecure Design<b>1</b></li>
+    <li>A07 Authentication Failures<b>6</b></li>
+    <li>A08 Integrity Failures<b>1</b></li>
+    <li>A10 Exceptional Conditions<b>1</b></li>
+    <li>Recon<b>7</b></li>
     
-  </section>
+  </ul>
+
+  <h2>Findings</h2>
+  
+    
+    <article class="finding sev-high">
+      <div class="fhead"><span class="pill">High</span><span>#1</span><span>A02 Security Misconfiguration</span></div>
+      <h3>CORS reflects arbitrary origin with credentials</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/</code></p>
+      <p><span class="label">Evidence</span> Access-Control-Allow-Origin: https://ag-cors-check.example; Access-Control-Allow-Credentials: true</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Return Access-Control-Allow-Origin only for an explicit allow-list of origins and never with credentials for reflected or null origins.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-high">
+      <div class="fhead"><span class="pill">High</span><span>#2</span><span>A02 Security Misconfiguration</span></div>
+      <h3>Exposed Git metadata</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/.git/HEAD</code></p>
+      <p><span class="label">Evidence</span> public .git/HEAD returned repository metadata</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/.git/HEAD</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Review the affected endpoint, confirm expected behavior, and apply least-privilege and secure-by-default configuration.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-high">
+      <div class="fhead"><span class="pill">High</span><span>#3</span><span>A05 Injection</span></div>
+      <h3>OS command injection (time-based)</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/ping</code></p>
+      <p><span class="label">Evidence</span> GET /ping [host] payload=&#34;127.0.0.1;sleep 4&#34;; response took 4.568s and 4.659s with delay 4s, 740ms with delay 0 (baseline 612ms)</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/ping</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Avoid shell calls with user input; use library APIs or exec with an argument list and a strict allow-list.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-high">
+      <div class="fhead"><span class="pill">High</span><span>#4</span><span>A07 Authentication Failures</span></div>
+      <h3>Password form served over HTTP</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/login</code></p>
+      <p><span class="label">Evidence</span> login-like page contains a password field without HTTPS</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/login</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Enforce HTTPS, keep certificates valid, disable weak protocols, and enable HSTS where appropriate.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-high">
+      <div class="fhead"><span class="pill">High</span><span>#5</span><span>A07 Authentication Failures</span></div>
+      <h3>Password form served over HTTP</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/login</code></p>
+      <p><span class="label">Evidence</span> password is sent to http://127.0.0.1:8099/login without TLS</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/login</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Enforce HTTPS, keep certificates valid, disable weak protocols, and enable HSTS where appropriate.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-high">
+      <div class="fhead"><span class="pill">High</span><span>#6</span><span>A04 Cryptographic Failures</span></div>
+      <h3>Plain HTTP target</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/</code></p>
+      <p><span class="label">Evidence</span> target URL does not use HTTPS</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Enforce HTTPS, keep certificates valid, disable weak protocols, and enable HSTS where appropriate.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-high">
+      <div class="fhead"><span class="pill">High</span><span>#7</span><span>A05 Injection</span></div>
+      <h3>SQL error triggered by quote (error-based SQLi)</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/go</code></p>
+      <p><span class="label">Evidence</span> GET /go [next] payload=&#34;/products?id=2&#39;&#34;; database error appears only with the quote (after a redirect, at /products)</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/go</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Use parameterized queries or prepared statements everywhere, never build SQL from strings, and return generic error pages.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-high">
+      <div class="fhead"><span class="pill">High</span><span>#8</span><span>A05 Injection</span></div>
+      <h3>SQL error triggered by quote (error-based SQLi)</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/products</code></p>
+      <p><span class="label">Evidence</span> GET /products [id] payload=&#34;1&#39;&#34;; database error appears only with the quote</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/products</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Use parameterized queries or prepared statements everywhere, never build SQL from strings, and return generic error pages.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-high">
+      <div class="fhead"><span class="pill">High</span><span>#9</span><span>A02 Security Misconfiguration</span></div>
+      <h3>Sensitive file exposed</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/backup.sql</code></p>
+      <p><span class="label">Evidence</span> HTTP 200, 55 bytes; file name suggests backups, secrets or configuration</p>
+      <p><span class="label">AI</span> 7.0 database error markers found category=potential_application_error action=manual_review</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/backup.sql</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Remove backups, dumps and configuration files from the web root and rotate any secret they contained.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-high">
+      <div class="fhead"><span class="pill">High</span><span>#10</span><span>A05 Injection</span></div>
+      <h3>Server-side template injection</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/greet</code></p>
+      <p><span class="label">Evidence</span> GET /greet [name] payload=&#34;{{1337*1337}}&#34;; template expression was evaluated to 1787569</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/greet</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Never render user input as a template; pass it as data to a fixed template and use a sandboxed engine.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-medium">
+      <div class="fhead"><span class="pill">Medium</span><span>#11</span><span>A06 Insecure Design</span></div>
+      <h3>Business value in hidden form field</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/checkout</code></p>
+      <p><span class="label">Evidence</span> hidden field price=120 is sent by the client; tamper with it to test server-side enforcement</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/checkout</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Compute prices, roles and other business values on the server; treat any client-sent value as untrusted.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-medium">
+      <div class="fhead"><span class="pill">Medium</span><span>#12</span><span>A02 Security Misconfiguration</span></div>
+      <h3>Directory listing enabled</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/backup/</code></p>
+      <p><span class="label">Evidence</span> auto-index page exposes the directory contents</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/backup/</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Disable automatic directory indexes (Options -Indexes, autoindex off) and remove files that should not be public.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-medium">
+      <div class="fhead"><span class="pill">Medium</span><span>#13</span><span>A07 Authentication Failures</span></div>
+      <h3>No brute-force protection observed</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/login</code></p>
+      <p><span class="label">Evidence</span> 6 failed logins for a non-existent user got statuses 200,200,200,200,200,200 with no throttling, lockout or CAPTCHA</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/login</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Throttle failed logins per account and per IP, add progressive delays or CAPTCHA, and alert on bursts.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-medium">
+      <div class="fhead"><span class="pill">Medium</span><span>#14</span><span>A01 Broken Access Control</span></div>
+      <h3>Open redirect</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/go</code></p>
+      <p><span class="label">Evidence</span> GET /go [next] payload=https://example.org/ag-redirect-c1059c0d -&gt; Location: https://example.org/ag-redirect-c1059c0d</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/go</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Redirect only to relative paths or an allow-list of hosts; reject absolute and protocol-relative URLs from parameters.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-medium">
+      <div class="fhead"><span class="pill">Medium</span><span>#15</span><span>A05 Injection</span></div>
+      <h3>Reflected XSS (unencoded HTML special characters)</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/search</code></p>
+      <p><span class="label">Evidence</span> GET /search [q] payload=&#34;agx89eb2291\&#34;&#39;&lt;agx&gt;&#34;; quote and angle brackets are reflected without encoding</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/search</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Encode output for its HTML, attribute or JavaScript context, validate input, and add a strict Content-Security-Policy.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-medium">
+      <div class="fhead"><span class="pill">Medium</span><span>#16</span><span>A10 Exceptional Conditions</span></div>
+      <h3>Unhandled exception on malformed input</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/api/items</code></p>
+      <p><span class="label">Evidence</span> GET /api/items [category]: array instead of scalar returned HTTP Internal Server Error with runtime error details</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/api/items</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Validate input types and lengths, catch parsing errors, return 4xx for bad input and log details server-side only.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-medium">
+      <div class="fhead"><span class="pill">Medium</span><span>#17</span><span>A03 Software Supply Chain Failures</span></div>
+      <h3>Vulnerable JavaScript library: jquery 1.12.4</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/</code></p>
+      <p><span class="label">Evidence</span> jquery 1.12.4 from https://code.jquery.com/jquery-1.12.4.min.js has 4 known advisories (OSV.dev): CVE-2019-11358 (Medium), CVE-2020-11022 (Medium), CVE-2020-11023 (Medium), CVE-2015-9251 (Medium); upgrade to a patched release</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Pin trusted dependencies, update outdated libraries, and use Subresource Integrity for third-party scripts.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-low">
+      <div class="fhead"><span class="pill">Low</span><span>#18</span><span>A07 Authentication Failures</span></div>
+      <h3>Cookie missing HttpOnly</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/</code></p>
+      <p><span class="label">Evidence</span> labsession lacks HttpOnly</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Set Secure, HttpOnly, and SameSite attributes according to the session sensitivity and deployment scheme.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-low">
+      <div class="fhead"><span class="pill">Low</span><span>#19</span><span>A07 Authentication Failures</span></div>
+      <h3>Cookie missing SameSite</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/</code></p>
+      <p><span class="label">Evidence</span> labsession lacks SameSite</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Set Secure, HttpOnly, and SameSite attributes according to the session sensitivity and deployment scheme.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-low">
+      <div class="fhead"><span class="pill">Low</span><span>#20</span><span>A08 Integrity Failures</span></div>
+      <h3>External script without SRI</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/</code></p>
+      <p><span class="label">Evidence</span> &lt;script src=&#34;https://code.jquery.com/jquery-1.12.4.min.js&#34;&gt; (also on 7 other URL(s))</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Pin trusted dependencies, update outdated libraries, and use Subresource Integrity for third-party scripts.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-low">
+      <div class="fhead"><span class="pill">Low</span><span>#21</span><span>A07 Authentication Failures</span></div>
+      <h3>Login form without anti-CSRF token</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/login</code></p>
+      <p><span class="label">Evidence</span> no csrf/token/nonce field in the password form; check for SameSite cookies or other login CSRF protection</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/login</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Add a per-session anti-CSRF token to state-changing forms and set SameSite on session cookies.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-low">
+      <div class="fhead"><span class="pill">Low</span><span>#22</span><span>A02 Security Misconfiguration</span></div>
+      <h3>Missing X-Content-Type-Options header</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/</code></p>
+      <p><span class="label">Evidence</span> response does not include X-Content-Type-Options</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Add the missing security header with an application-wide policy and verify it on all relevant responses.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-low">
+      <div class="fhead"><span class="pill">Low</span><span>#23</span><span>A02 Security Misconfiguration</span></div>
+      <h3>Missing X-Frame-Options header</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/</code></p>
+      <p><span class="label">Evidence</span> response does not include X-Frame-Options</p>
+      <p><span class="label">AI</span> 1.0 no strong suspicious markers category=benign action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Add the missing security header with an application-wide policy and verify it on all relevant responses.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#24</span><span>A02 Security Misconfiguration</span></div>
+      <h3>Admin interface reachable</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/admin/</code></p>
+      <p><span class="label">Evidence</span> admin-like path returned HTTP 403</p>
+      <p><span class="label">AI</span> 2.0 path exists but access is denied category=access_control action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/admin/</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Review the affected endpoint, confirm expected behavior, and apply least-privilege and secure-by-default configuration.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#25</span><span>Recon</span></div>
+      <h3>Discovered path</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/admin</code></p>
+      <p><span class="label">Evidence</span> HTTP 307, 43 bytes</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/admin</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#26</span><span>Recon</span></div>
+      <h3>Discovered path</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/admin/</code></p>
+      <p><span class="label">Evidence</span> HTTP 403, 10 bytes</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/admin/</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#27</span><span>Recon</span></div>
+      <h3>Discovered path</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/admin/login</code></p>
+      <p><span class="label">Evidence</span> HTTP 403, 10 bytes</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/admin/login</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#28</span><span>Recon</span></div>
+      <h3>Discovered path</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/backup</code></p>
+      <p><span class="label">Evidence</span> HTTP 307, 44 bytes</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/backup</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#29</span><span>Recon</span></div>
+      <h3>Discovered path</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/backup.sql</code></p>
+      <p><span class="label">Evidence</span> HTTP 200, 55 bytes</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/backup.sql</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#30</span><span>Recon</span></div>
+      <h3>Discovered path</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/backup/</code></p>
+      <p><span class="label">Evidence</span> HTTP 200, 143 bytes</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/backup/</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#31</span><span>Recon</span></div>
+      <h3>Discovered path</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/login</code></p>
+      <p><span class="label">Evidence</span> HTTP 200, 627 bytes</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/login</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#32</span><span>A01 Broken Access Control</span></div>
+      <h3>Out-of-band SSRF probe sent</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/go</code></p>
+      <p><span class="label">Evidence</span> token=a010470682a point=GET /go [next]; check the OAST server for DNS/HTTP interactions</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/go</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Check the OAST server for interactions; if confirmed, fetch only allow-listed hosts and block internal address ranges.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#33</span><span>A02 Security Misconfiguration</span></div>
+      <h3>Protected path discovered</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/admin/</code></p>
+      <p><span class="label">Evidence</span> HTTP 403: exists but requires authorization; test access control with valid sessions (also on 1 other URL(s))</p>
+      <p><span class="label">AI</span> 2.0 path exists but access is denied category=access_control action=continue</p>
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/admin/</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Confirm the resource is meant to be public and is covered by the test plan.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#34</span><span>A05 Injection</span></div>
+      <h3>Reflected parameter detected</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/api/items</code></p>
+      <p><span class="label">Evidence</span> GET /api/items [category] reflects a benign marker; test the output context</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/api/items</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Review the affected endpoint, confirm expected behavior, and apply least-privilege and secure-by-default configuration.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#35</span><span>A05 Injection</span></div>
+      <h3>Reflected parameter detected</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/greet</code></p>
+      <p><span class="label">Evidence</span> GET /greet [name] reflects a benign marker; test the output context</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/greet</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Review the affected endpoint, confirm expected behavior, and apply least-privilege and secure-by-default configuration.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#36</span><span>A05 Injection</span></div>
+      <h3>Reflected parameter detected</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/ping</code></p>
+      <p><span class="label">Evidence</span> GET /ping [host] reflects a benign marker; test the output context</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/ping</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Review the affected endpoint, confirm expected behavior, and apply least-privilege and secure-by-default configuration.</p>
+        </div>
+      </div>
+    </article>
+    
+    <article class="finding sev-info">
+      <div class="fhead"><span class="pill">Info</span><span>#37</span><span>A05 Injection</span></div>
+      <h3>Reflected parameter detected</h3>
+      <p><span class="label">URL</span> <code>http://127.0.0.1:8099/search</code></p>
+      <p><span class="label">Evidence</span> GET /search [q] reflects a benign marker; test the output context</p>
+      
+      <div class="cols">
+        <div>
+          <h4>Proof of concept</h4>
+          <ol>
+            <li>Confirm the URL is inside the authorized scope.</li>
+            <li>Open <code>http://127.0.0.1:8099/search</code>.</li>
+            <li>Check the evidence above.</li>
+            <li>Document impact without destructive actions.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Remediation</h4>
+          <p>Review the affected endpoint, confirm expected behavior, and apply least-privilege and secure-by-default configuration.</p>
+        </div>
+      </div>
+    </article>
+    
+  
+  <footer>Generated by Ülgen. Use only on targets you own or have written permission to test.</footer>
+</div>
 </body>
 </html>

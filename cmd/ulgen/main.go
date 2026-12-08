@@ -13,8 +13,12 @@ import (
 	"github.com/SametTanay/Ulgen/internal/report"
 )
 
+// version is set at release time: go build -ldflags "-X main.version=v1.0.0"
+var version = "dev"
+
 func main() {
 	var cfg config.Config
+	var showVersion bool
 
 	flag.Usage = printUsage
 	flag.StringVar(&cfg.Target, "target", "", "Yetkili tarama hedefi. Ornek: https://example.com")
@@ -44,7 +48,13 @@ func main() {
 
 	flag.StringVar(&cfg.ReportFormat, "format", "text", "Rapor formati: text, json, csv, markdown, html")
 	flag.StringVar(&cfg.ReportOutput, "out", "", "Raporun yazilacagi dosya yolu. Bos kalirsa ekrana basilir.")
+	flag.BoolVar(&showVersion, "version", false, "Surumu yaz ve cik.")
 	flag.Parse()
+
+	if showVersion {
+		fmt.Println("ulgen", version)
+		return
+	}
 
 	if err := cfg.Validate(); err != nil {
 		fmt.Fprintln(os.Stderr, "config error:", err)
