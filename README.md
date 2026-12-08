@@ -1,5 +1,7 @@
 # Ülgen
 
+[![test](https://github.com/SametTanay/Ulgen/actions/workflows/test.yml/badge.svg)](https://github.com/SametTanay/Ulgen/actions/workflows/test.yml)
+
 Go ile yazdığım bir web güvenlik tarayıcısı. Hedefi tarayıp sayfaları, formları ve parametreleri çıkarıyor, sonra OWASP Top 10 2025 başlıklarına göre kontrol ediyor. Bulguları text, JSON, CSV, Markdown ya da HTML rapor olarak veriyor.
 
 Adı Ülgen. Altay-Türk mitolojisinde göğün ve iyiliğin tanrısı, kötülüğün tanrısı Erlik'in karşıtı. Aracı açığı kötü niyetli birinden önce bulmak için yazdım, ad buradan geliyor.
@@ -185,3 +187,9 @@ modules/a01..a10     OWASP modülleri
 ```
 
 Geliştirme takibi `TRACKING.md` dosyasında.
+
+Her gönderimde testler GitHub Actions'ta Linux ve Windows'ta çalışıyor. Yeni bir sürüm yayınladığımda beş platformun dosyalarını da Actions derleyip sürüme ekliyor.
+
+## Lisans
+
+MIT. Ayrıntı `LICENSE` dosyasında.

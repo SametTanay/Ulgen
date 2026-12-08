@@ -1,0 +1,38 @@
+name: release
+
+# Bir sürüm yayınlanınca beş platformun dosyalarını derleyip o sürüme ekler.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: test
+        run: go test ./...
+      - name: build
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          CGO_ENABLED: "0"
+        run: |
+          mkdir dist
+          for target in windows/amd64 linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
+            os="${target%/*}"; arch="${target#*/}"
+            name="ulgen-${TAG}-${os}-${arch}"
+            [ "$os" = windows ] && name="${name}.exe"
+            GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "-s -w -X main.version=${TAG}" -o "dist/${name}" ./cmd/ulgen
+          done
+          cd dist && sha256sum ulgen-* > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/* --clobber
